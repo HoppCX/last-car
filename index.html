@@ -60,16 +60,26 @@ const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0)
 </script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="warm.js"></script>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36442672,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36442992,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
 const fail = e => { console.error(e); el('error').textContent = 'It did not start: ' + (e && e.message || e) + '\nTry Chrome, Edge or Firefox on a computer.'; el('go').textContent = 'Not possible here'; };
 el('go').onclick = () => Net.play();
 el('link').onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0]); el('link').textContent = 'Copied'; } catch (e) { prompt('The link:', location.href); } setTimeout(() => el('link').textContent = 'Copy link', 1500); el('canvas').focus(); };
 addEventListener('hashchange', () => location.reload());
 const missing = Engine.getMissingFeatures({ threads: THREADS });
 if (missing.length) fail(missing.join('\n'));
-else new Engine(CONFIG).startGame({ onProgress: (a, b) => { if (b > 0) { el('bar').style.width = Math.round(a / b * 90) + '%'; el('go').textContent = a < b ? 'Loading ' + Math.round(a / b * 100) + '%' : 'Starting'; } } }).catch(fail);
+else (async () => {
+  const exe = CONFIG.executable, pack = CONFIG.mainPack || exe + '.pck'; let got = 0, built = 0;
+  const show = () => { const n = Math.min(got * 55 + built * 40, 95); el('bar').style.width = n + '%'; el('go').textContent = got < 1 ? 'Loading ' + Math.round(got * 100) + '%' : built < 1 ? 'Building ' + Math.round(built * 100) + '%' : 'Starting'; };
+  const warm = new URLSearchParams(location.search).has('nowarm') ? (built = 1, null) : Warm.start(el('canvas'), 'shaders.json', b => { built = b; show(); });
+  const args = ['--main-pack', pack].concat(CONFIG.args || []);
+  const engine = new Engine({ ...CONFIG, args, onProgress: (a, b) => { if (b > 0) { got = a / b; show(); } } });
+  await Promise.all([engine.init(exe), engine.preloadFile(pack, pack), warm]);
+  got = built = 1; show(); await new Promise(k => setTimeout(k, 60)); // let the page draw this before the game takes over
+  await engine.start({ args });
+})().catch(fail);
 </script>
 </body>
 </html>

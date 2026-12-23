@@ -6,7 +6,7 @@ window.Net = (() => {
   const room = () => (location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g, '') || 'open');
   const ice = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
     { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }], iceTransportPolicy: relay ? 'relay' : 'all' };
-  let inbox = [], peer = null, role = '', number = 1, host = null, playing = false, loaded = false, turn = 0;
+  let inbox = [], peer = null, role = '', number = 1, host = null, playing = false, loaded = false, turn = 0, tries = 0;
   const guests = new Map();
   const raw = s => { const t = atob(s), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; };
   const text = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
@@ -47,7 +47,7 @@ window.Net = (() => {
   }
   function join(id) {
     leave(); const mine = turn; const p = peer = new Peer({ config: ice, debug: 0 });
-    const next = why => { if (mine !== turn) return; log('next room', why); number++; if (number > 9) number = 1; meet(); };
+    const next = why => { if (mine !== turn) return; log('next room', why); if (why === 'peer-unavailable' && tries++ < 4) { setTimeout(() => { if (mine === turn) meet(); }, 1000); return; } tries = 0; number++; if (number > 9) number = 1; meet(); }; // the host just left: its name is free in a moment, stay in this room
     const timer = setTimeout(() => next('no answer'), 12000);
     p.on('error', e => { log('error', e.type); if (role !== 'guest') { clearTimeout(timer); next(e.type); } });
     p.on('open', () => {
