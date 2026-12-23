@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Last Car on the Road</title>
+<meta name="description" content="Four cars, one road. Fall behind or fall off and you are out. Playtest.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 6h22l-5 20H2z' fill='%23ffc21a'/></svg>">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1d14;color:#fff3d6;font:16px/1.45 system-ui,sans-serif}
+#canvas{display:block;outline:none}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#1b1410b8,#1b1410e6);z-index:3;overflow:auto;padding:16px}
+#card{width:min(560px,100%)}
+h1{font-size:clamp(38px,9vw,68px);line-height:.95;margin:0 0 14px;font-weight:900;font-style:italic;letter-spacing:-.03em;text-transform:uppercase}
+h1 span{color:#ffc21a}
+p{margin:0 0 14px;max-width:52ch}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0 22px}
+dt{font-weight:700;color:#ffc21a}dd{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #fff3d6;outline-offset:3px}
+#go{position:relative;overflow:hidden;font-size:24px;font-weight:900;font-style:italic;text-transform:uppercase;background:#f0402c;color:#fff;border:0;padding:14px 44px;transform:skewX(-12deg)}
+#go:disabled{background:#4a4038;cursor:progress}
+#track{height:6px;background:#4a4038;margin:20px 0 0}#bar{height:100%;width:0;background:#ffc21a;transition:width .3s}
+#error{color:#ffb0a4;margin-top:14px;white-space:pre-line}
+small{display:block;margin-top:16px;opacity:.75}
+#chip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;gap:12px;align-items:center;background:#1b1410d9;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap}
+#chip[hidden]{display:none}
+#chip button{background:#ffc21a;color:#1b1410;border:0;font-weight:700;padding:6px 12px}
+#note{opacity:.55;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#note{display:none}}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser cannot show this game.</canvas>
+<div id="intro"><div id="card">
+  <h1>Last car <span>on the road</span></h1>
+  <p>Four cars share one picture. Fall behind or fall off and you are out. The last one left takes the round, and the first to twelve wins.</p>
+  <dl>
+    <dt>W A S D</dt><dd>drive (arrows or a gamepad work too)</dd>
+    <dt>Space</dt><dd>drift, which fills your boost</dd>
+    <dt>Shift</dt><dd>boost: ram the others off the road</dd>
+    <dt>Mouse</dt><dd>when you are out: hold it on a car to send a missile</dd>
+  </dl>
+  <button id="go" disabled>Loading</button>
+  <div id="track"><div id="bar"></div></div>
+  <div id="error" role="alert"></div>
+  <small>Everyone who opens this link meets in the same race. Needs a computer with a keyboard or a gamepad. Browsers connect directly to each other, so the players' internet addresses are visible to one another.</small>
+</div></div>
+<div id="chip" hidden><span id="state" role="status"></span><span id="note"></span><button id="link">Copy link</button></div>
+<script>
+// A browser stops drawing a page that is covered or in the background, and with it the race of everybody else if this tab is the host. A worker's clock goes on.
+(()=>{const raf=window.requestAnimationFrame.bind(window);let q=[];const flush=()=>{const c=q;q=[];const t=performance.now();c.forEach(f=>f(t))};
+window.requestAnimationFrame=f=>{q.push(f);raf(flush);return 1};
+const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));let last=0;w.onmessage=()=>{if(document.hidden&&q.length)flush()}})();
+</script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script src="index.js"></script>
+<script>
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36442672,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
+const fail = e => { console.error(e); el('error').textContent = 'It did not start: ' + (e && e.message || e) + '\nTry Chrome, Edge or Firefox on a computer.'; el('go').textContent = 'Not possible here'; };
+el('go').onclick = () => Net.play();
+el('link').onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0]); el('link').textContent = 'Copied'; } catch (e) { prompt('The link:', location.href); } setTimeout(() => el('link').textContent = 'Copy link', 1500); el('canvas').focus(); };
+addEventListener('hashchange', () => location.reload());
+const missing = Engine.getMissingFeatures({ threads: THREADS });
+if (missing.length) fail(missing.join('\n'));
+else new Engine(CONFIG).startGame({ onProgress: (a, b) => { if (b > 0) { el('bar').style.width = Math.round(a / b * 90) + '%'; el('go').textContent = a < b ? 'Loading ' + Math.round(a / b * 100) + '%' : 'Starting'; } } }).catch(fail);
+</script>
+</body>
+</html>
+
