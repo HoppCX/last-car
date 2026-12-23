@@ -1,7 +1,7 @@
 // Meeting and talking, browser to browser. Whoever comes first into a room is its host; the rest connect to that tab. When the host goes, the next takes over.
 // The game (mash.gd) calls ready, poll, send, people and note; everything it hears waits in `inbox` as lines: H host now, G guest now, - id gone, M id data.
 window.Net = (() => {
-  const VERSION = 'v1', SEATS = 4, say = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const VERSION = 'v2', SEATS = 4, say = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   const lag = +(say.get('lag') || 0), loss = +(say.get('loss') || 0), relay = say.has('relay');
   const room = () => (location.hash.slice(1).toLowerCase().replace(/[^a-z0-9]/g, '') || 'open');
   const ice = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },

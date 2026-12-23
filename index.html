@@ -44,6 +44,7 @@ small{display:block;margin-top:16px;opacity:.75}
     <dt>W A S D</dt><dd>drive (arrows or a gamepad work too)</dd>
     <dt>Space</dt><dd>drift, which fills your boost</dd>
     <dt>Shift</dt><dd>boost: ram the others off the road</dd>
+    <dt>N</dt><dd>next map, for whoever got here first (it also changes every four rounds)</dd>
   </dl>
   <button id="go" disabled>Loading</button>
   <div id="track"><div id="bar"></div></div>
@@ -62,7 +63,7 @@ const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0)
 <script src="warm.js"></script>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":36442432,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60218452,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
 const fail = e => { console.error(e); el('error').textContent = 'It did not start: ' + (e && e.message || e) + '\nTry Chrome, Edge or Firefox on a computer.'; el('go').textContent = 'Not possible here'; };
 el('go').onclick = () => Net.play();
 el('link').onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0]); el('link').textContent = 'Copied'; } catch (e) { prompt('The link:', location.href); } setTimeout(() => el('link').textContent = 'Copy link', 1500); el('canvas').focus(); };
