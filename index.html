@@ -4,83 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Last Car on the Road</title>
+<title>LAST CAR</title>
 <meta name="description" content="Four cars, one road. Fall behind or fall off and you are out. Playtest.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 6h22l-5 20H2z' fill='%23ffc21a'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 6h22l-5 20H2z' fill='%23ffb21a'/><path d='M9 6h6l-5 20H4zM19 6h6l-5 20h-6z' fill='%2317110d'/></svg>">
 <style>
+@font-face{font-family:Bungee;src:url(f/bungee-23aac8f0a5.woff);font-display:block}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#2b1d14;color:#fff3d6;font:16px/1.45 system-ui,sans-serif}
-#canvas{display:block;outline:none}
-#intro{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#1b1410b8,#1b1410e6);z-index:3;overflow:auto;padding:16px}
-#card{width:min(560px,100%)}
-h1{font-size:clamp(38px,9vw,68px);line-height:.95;margin:0 0 14px;font-weight:900;font-style:italic;letter-spacing:-.03em;text-transform:uppercase}
-h1 span{color:#ffc21a}
-p{margin:0 0 14px;max-width:52ch}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0 22px}
-dt{font-weight:700;color:#ffc21a}dd{margin:0}
-button{font:inherit;cursor:pointer;color:inherit}
-button:focus-visible{outline:3px solid #fff3d6;outline-offset:3px}
-#go{position:relative;overflow:hidden;font-size:24px;font-weight:900;font-style:italic;text-transform:uppercase;background:#f0402c;color:#fff;border:0;padding:14px 44px;transform:skewX(-12deg)}
-#go:disabled{background:#4a4038;cursor:progress}
-#track{height:6px;background:#4a4038;margin:20px 0 0}#bar{height:100%;width:0;background:#ffc21a;transition:width .3s}
-#error{color:#ffb0a4;margin-top:14px;white-space:pre-line}
-small{display:block;margin-top:16px;opacity:.75}
-#chip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;gap:12px;align-items:center;background:#1b1410d9;padding:6px 8px 6px 16px;font-size:14px;white-space:nowrap}
-#chip[hidden]{display:none}
-#chip button{background:#ffc21a;color:#1b1410;border:0;font-weight:700;padding:6px 12px}
-#note{opacity:.55;font-variant-numeric:tabular-nums}
-@media(max-width:700px){#note{display:none}}
+html,body{margin:0;height:100%;overflow:hidden;background:#17110d;color:#fff3d6;font:18px/1.4 Bungee,Impact,sans-serif;text-transform:uppercase}
+#canvas{display:block;outline:none;opacity:0}
+.on #canvas{opacity:1}
+#load{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:26px;z-index:3;padding:24px;background:linear-gradient(105deg,#17110d 0 62%,#2a1d12 62% 64%,#17110d 64%)}
+.on #load{display:none}
+h1{margin:0;font-size:clamp(54px,13vw,190px);line-height:.82;font-weight:400;transform:skewX(-9deg);text-align:left}
+h1 b{display:block;font-weight:400;color:#ffb21a;padding-left:.55em}
+#bar{width:min(620px,86vw);height:34px;border:5px solid #fff3d6;transform:skewX(-12deg);padding:4px}
+#fill{height:100%;width:0;background:repeating-linear-gradient(115deg,#ffb21a 0 22px,#17110d 22px 40px)}
+#say{min-height:1.4em}
+#error{color:#ff8f7d;text-transform:none;font:17px/1.5 system-ui,sans-serif;white-space:pre-line;max-width:60ch;text-align:center}
+small{text-transform:none;font:14px/1.5 system-ui,sans-serif;opacity:.7;max-width:62ch;text-align:center}
 </style>
-<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Your browser cannot show this game.</canvas>
-<div id="intro"><div id="card">
-  <h1>Last car <span>on the road</span></h1>
-  <p>Four cars share one picture. Fall behind or fall off and you are out. The last one left takes the round, and the first to twelve wins.</p>
-  <dl>
-    <dt>W A S D</dt><dd>drive (arrows or a gamepad work too)</dd>
-    <dt>Space</dt><dd>drift, which fills your boost</dd>
-    <dt>Shift</dt><dd>boost: ram the others off the road</dd>
-    <dt>N</dt><dd>next map, for whoever got here first (it also changes every four rounds)</dd>
-  </dl>
-  <button id="go" disabled>Loading</button>
-  <div id="track"><div id="bar"></div></div>
+<div id="load">
+  <h1>Last<b>Car</b></h1>
+  <div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div>
+  <div id="say" role="status">Loading</div>
   <div id="error" role="alert"></div>
-  <small>Everyone who opens this link meets in the same race. Needs a computer with a keyboard or a gamepad. Browsers connect directly to each other, so the players' internet addresses are visible to one another.</small>
-</div></div>
-<div id="chip" hidden><span id="state" role="status"></span><span id="note"></span><button id="link">Copy link</button></div>
+  <small>For a computer with a keyboard or gamepads. Browsers connect directly to each other, so players can see each other's internet address.</small>
+</div>
 <script>
 // A browser stops drawing a page that is covered or in the background, and with it the race of everybody else if this tab is the host. A worker's clock goes on.
-(()=>{const raf=window.requestAnimationFrame.bind(window);let q=[];const flush=()=>{const c=q;q=[];const t=performance.now();c.forEach(f=>f(t))};
-window.requestAnimationFrame=f=>{q.push(f);raf(flush);return 1};
-const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));let last=0;w.onmessage=()=>{if(document.hidden&&q.length)flush()}})();
+(()=>{const raf=window.requestAnimationFrame.bind(window);let q=[],asked=false;const flush=()=>{asked=false;const c=q;q=[];const t=performance.now();c.forEach(f=>f(t))};
+window.requestAnimationFrame=f=>{q.push(f);if(!asked){asked=true;raf(flush)}return 1};
+const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'])));w.onmessage=()=>{if(document.hidden&&q.length)flush()}})();
 </script>
-<script src="peerjs.min.js"></script>
-<script src="net.js"></script>
-<script src="warm.js"></script>
-<script src="index.js"></script>
+<script>window.BUILD = {"base":{"file":"f/base-6c679c71b2.gz","sent":8684737},"engines":{"threads":{"exe":"f/engine-b18cc09977","size":31796946},"plain":{"exe":"f/engine-df95e48a6d","size":32012415}},"shaders":"f/shaders-7bbf0a29f0.json","titles":[{"track":"w-8-meadow-loop-evening","files":[["f/common-b46cbc53ee.bin",2918699],["f/meadow-1205b81df6.bin",1357781],["f/snow-08b52e49b6.bin",1112636]]},{"track":"w-11-snow-loop-dusk","files":[["f/common-b46cbc53ee.bin",2918699],["f/snow-08b52e49b6.bin",1112636],["f/coast-ab0e3fa4b2.bin",1445173]]},{"track":"w-2-volcano-loop-night","files":[["f/common-b46cbc53ee.bin",2918699],["f/volcano-44ccd67081.bin",867312],["f/lavender-ae2490c8cc.bin",2033668]]},{"track":"w-8-canyon-loop-evening","files":[["f/common-b46cbc53ee.bin",2918699],["f/canyon-d986f87a52.bin",2217275],["f/meadow-1205b81df6.bin",1357781]]},{"track":"w-5-blossom-loop-morning","files":[["f/common-b46cbc53ee.bin",2918699],["f/blossom-5d0c30b93e.bin",2707715],["f/snow-08b52e49b6.bin",1112636]]},{"track":"w-14-coast-loop-day","files":[["f/common-b46cbc53ee.bin",2918699],["f/coast-ab0e3fa4b2.bin",1445173],["f/meadow-1205b81df6.bin",1357781],["f/snow-08b52e49b6.bin",1112636]]},{"track":"w-2-jungle-loop-day","files":[["f/common-b46cbc53ee.bin",2918699],["f/meadow-1205b81df6.bin",1357781],["f/jungle-1bb83bd34f.bin",1600772],["f/coast-ab0e3fa4b2.bin",1445173]]},{"track":"w-11-lavender-loop-dusk","files":[["f/common-b46cbc53ee.bin",2918699],["f/lavender-ae2490c8cc.bin",2033668],["f/coast-ab0e3fa4b2.bin",1445173],["f/meadow-1205b81df6.bin",1357781]]},{"track":"w-2-autumn-loop-evening","files":[["f/common-b46cbc53ee.bin",2918699],["f/autumn-2b25cb126a.bin",4959205]]},{"track":"w-11-quarry-loop-day","files":[["f/common-b46cbc53ee.bin",2918699],["f/quarry-c82db36e91.bin",2068394],["f/lavender-ae2490c8cc.bin",2033668],["f/volcano-44ccd67081.bin",867312]]},{"track":"w-8-harvest-loop-evening","files":[["f/common-b46cbc53ee.bin",2918699],["f/harvest-579b8f9a2a.bin",2069505],["f/coast-ab0e3fa4b2.bin",1445173],["f/meadow-1205b81df6.bin",1357781],["f/wonder_ghost_town-feb1fafe61.bin",370077]]},{"track":"w-5-bamboo-loop-dawn","files":[["f/common-b46cbc53ee.bin",2918699],["f/bamboo-e40d620f26.bin",1833950],["f/quarry-c82db36e91.bin",2068394],["f/coast-ab0e3fa4b2.bin",1445173]]}],"files":["f/autumn-2b25cb126a.bin","f/bamboo-e40d620f26.bin","f/blossom-5d0c30b93e.bin","f/canyon-d986f87a52.bin","f/car_dirt_bike-85899de2b7.bin","f/car_f1-e43b8f3c0a.bin","f/car_hovercraft-3321b09657.bin","f/car_jeep-d41b2bc6ef.bin","f/car_lowrider-1586f7742d.bin","f/car_monster_truck-7b5f9ee771.bin","f/car_muscle-0ba078285c.bin","f/car_porsche-34924e4971.bin","f/car_street_racer-6c7bf5fd44.bin","f/coast-ab0e3fa4b2.bin","f/common-b46cbc53ee.bin","f/happening-67edbd82cc.bin","f/happening_avalanche-800d3cd5ed.bin","f/happening_crossing_barrier-414cd5dc6f.bin","f/happening_dam_gate-86fc30622d.bin","f/happening_falling_bridge-918edc2f00.bin","f/happening_falling_tree-08f9272890.bin","f/happening_geyser-a959b56c55.bin","f/happening_landslip-4845c63e88.bin","f/happening_rockfall-8212767d6d.bin","f/happening_windmill_yard-6d4a459d61.bin","f/harvest-579b8f9a2a.bin","f/jungle-1bb83bd34f.bin","f/lavender-ae2490c8cc.bin","f/meadow-1205b81df6.bin","f/music_heist-3f25425885.bin","f/music_stomp-69c0f44d1a.bin","f/music_surf-d4a89b310b.bin","f/quarry-c82db36e91.bin","f/rest-a8cdbededd.bin","f/snow-08b52e49b6.bin","f/sounds-7d6a7839dc.bin","f/town-93848866c7.bin","f/volcano-44ccd67081.bin","f/wonder_airfield-86564e6955.bin","f/wonder_castle_ruin-a893c558fb.bin","f/wonder_container_port-ea97dbd40c.bin","f/wonder_crashed_airliner-4eeb6e501c.bin","f/wonder_drive_in-d6a395b5a9.bin","f/wonder_ghost_town-feb1fafe61.bin","f/wonder_motorway_end-860254fe59.bin","f/wonder_race_track-e422633ded.bin","f/wonder_ski_resort-9d2a0d6a1f.bin","f/wonder_telescope-c17dad9787.bin","f/base-6c679c71b2.gz","f/engine-b18cc09977.js","f/engine-b18cc09977.wasm","f/engine-b18cc09977.audio.worklet.js","f/engine-b18cc09977.audio.position.worklet.js","f/engine-df95e48a6d.js","f/engine-df95e48a6d.wasm","f/engine-df95e48a6d.audio.worklet.js","f/engine-df95e48a6d.audio.position.worklet.js","f/peerjs.min-7604d8c31b.js","f/net-d060782715.js","f/warm-359d50bce7.js","f/packs-16e333b816.js","f/bungee-23aac8f0a5.woff","f/shaders-7bbf0a29f0.json"]};</script>
+<script src="f/peerjs.min-7604d8c31b.js"></script>
+<script src="f/net-d060782715.js"></script>
+<script src="f/warm-359d50bce7.js"></script>
+<script src="f/packs-16e333b816.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60218452,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, THREADS = false, el = id => document.getElementById(id);
-const fail = e => { console.error(e); el('error').textContent = 'It did not start: ' + (e && e.message || e) + '\nTry Chrome, Edge or Firefox on a computer.'; el('go').textContent = 'Not possible here'; };
-el('go').onclick = () => Net.play();
-el('link').onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('?')[0]); el('link').textContent = 'Copied'; } catch (e) { prompt('The link:', location.href); } setTimeout(() => el('link').textContent = 'Copy link', 1500); el('canvas').focus(); };
+const el = id => document.getElementById(id), asks = new URLSearchParams(location.search), rest = ms => new Promise(k => setTimeout(k, ms));
+const fail = e => { console.error(e); document.body.classList.remove('on'); el('error').textContent = 'It did not start: ' + (e && e.message || e) + '\nTry Chrome, Edge, Firefox or Safari on a computer.'; el('say').textContent = 'Not possible here'; };
 addEventListener('hashchange', () => location.reload());
-const missing = Engine.getMissingFeatures({ threads: THREADS });
-if (missing.length) fail(missing.join('\n'));
-else (async () => {
-  const exe = CONFIG.executable, pack = CONFIG.mainPack || exe + '.pck'; let got = 0, built = 0;
-  const show = () => { const n = Math.min(got * 55 + built * 40, 95); el('bar').style.width = n + '%'; el('go').textContent = got < 1 ? 'Loading ' + Math.round(got * 100) + '%' : built < 1 ? 'Building ' + Math.round(built * 100) + '%' : 'Starting'; };
-  const warm = new URLSearchParams(location.search).has('nowarm') ? (built = 1, null) : Warm.start(el('canvas'), 'shaders.json', b => { built = b; show(); });
-  const args = ['--main-pack', pack].concat(CONFIG.args || []);
-  const engine = new Engine({ ...CONFIG, args, onProgress: (a, b) => { if (b > 0) { got = a / b; show(); } } });
-  await Promise.all([engine.init(exe), engine.preloadFile(pack, pack), warm]);
-  got = built = 1; show(); await new Promise(k => setTimeout(k, 60)); // let the page draw this before the game takes over
-  await engine.start({ args });
+// Threads need this page to keep to itself, which sw.js says for it: from the second look on, so a first visit loads once more. A browser that will not have it gets the engine without threads.
+async function threads() {
+  if (asks.has('nothreads')) return false;
+  const sw = navigator.serviceWorker, here = () => self.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined';
+  let kept = null; try { kept = sessionStorage; } catch (e) {}
+  if (!sw || !isSecureContext) return here();
+  try {
+    const known = sw.register('sw.js'); if (here()) { kept?.removeItem('again'); known.then(() => sw.controller?.postMessage({ keep: BUILD.files })); return true; }
+    if (!kept || kept.getItem('again')) { kept?.removeItem('again'); return false; }
+    await Promise.race([known.then(() => sw.controller || new Promise(k => sw.addEventListener('controllerchange', k))), rest(5000)]);
+    if (!sw.controller) return false;
+    kept.setItem('again', 1); location.reload(); await rest(1e9);
+  } catch (e) { console.warn('no threads:', e.message); return false; }
+}
+const script = src => new Promise((k, no) => { const s = document.createElement('script'); s.src = src; s.onload = k; s.onerror = () => no(new Error(src)); document.head.append(s); });
+(async () => {
+  const many = await threads(), engine = BUILD.engines[many ? 'threads' : 'plain'], exe = engine.exe, cores = navigator.hardwareConcurrency || 4, pool = Math.max(2, Math.min(8, cores - 2));
+  const share = { engine: 0, base: 0, first: 0, shaders: 0, world: 0 }, weight = { engine: 26, base: 20, first: 14, shaders: 15, world: 25 };
+  const show = () => {
+    let sum = 0; for (const k in share) sum += Math.min(share[k], 1) * weight[k]; el('fill').style.width = sum + '%';
+    const got = (share.engine * 26 + share.base * 20 + share.first * 14) / 60; el('say').textContent = got < .995 ? 'Fuelling ' + Math.round(got * 100) + '%' : share.shaders < 1 ? 'Warming the tyres ' + Math.round(share.shaders * 100) + '%' : 'Rolling out the road ' + Math.round(share.world * 100) + '%';
+  };
+  show(); await script(exe + '.js');
+  const missing = Engine.getMissingFeatures({ threads: many }); if (missing.length) throw new Error(missing.join('\n'));
+  const base = async () => {
+    const r = await fetch(BUILD.base.file); if (!r.ok) throw new Error(BUILD.base.file + ' ' + r.status); let got = 0;
+    const count = new TransformStream({ transform(b, to) { got += b.length; share.base = got / BUILD.base.sent; show(); to.enqueue(b); } });
+    const b = await new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); share.base = 1; return b;
+  };
+  const own = (asks.get('args') || '').split(',').filter(a => /^--[a-z]+(=[\w.-]+)?$/.test(a)); // ?args=--track=polar,--play for tests
+  const args = ['--main-pack', 'index.pck'].concat(own.length ? ['--', ...own] : []);
+  const game = new Engine({ args, canvasResizePolicy: 2, executable: exe, focusCanvas: true, gdextensionLibs: [], fileSizes: { [exe + '.wasm']: engine.size }, godotPoolSize: pool, emscriptenPoolSize: pool + 5, onProgress: (a, b) => { if (b > 0) { share.engine = a / b; show(); } } });
+  const first = Packs.first(), long = first.reduce((a, e) => a + e.size, 0) || 1, watch = setInterval(() => { share.first = first.length ? first.reduce((a, e) => a + e.got, 0) / long : 1; show(); }, 100);
+  const loaded = Promise.all([game.init(exe), base()]), warm = Warm.start(el('canvas'), asks.has('nowarm') ? '' : BUILD.shaders, Packs.light(), loaded, b => { share.shaders = b; show(); });
+  const [, pck] = await loaded; await warm;
+  await game.preloadFile(pck, 'index.pck'); share.engine = share.base = share.shaders = 1; Packs.progress = b => { share.world = Math.max(share.world, b); show(); };
+  show(); await rest(60); // let the page draw this before the game takes over
+  await game.start({ args }); console.log('PAGE ' + (many ? 'threads ' + pool : 'no threads') + ', started after ' + (performance.now() / 1000).toFixed(1) + ' s'); const end = setInterval(() => { if (document.body.classList.contains('on')) { clearInterval(watch); clearInterval(end); console.log('PAGE open after ' + (performance.now() / 1000).toFixed(1) + ' s'); } }, 100);
 })().catch(fail);
 </script>
 </body>
 </html>
-
